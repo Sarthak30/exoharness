@@ -1,0 +1,23 @@
+exoharness
+Copyright 2026 the exoharness authors
+
+This product includes software developed at Actava AI:
+
+  chi-bench (https://github.com/actava-ai/chi-bench), licensed under the
+  Apache License, Version 2.0.
+
+The `caseworker/chi-bench/` directory is a modified copy of actava-ai/chi-bench.
+Our additions and modifications (the "caseworker" clinical agent: the
+planner/executor/swappable-memory harness, the distillation pipeline under
+`caseworker/distill/`, and the offline evaluation harness under
+`caseworker/eval/`) are likewise released under the Apache License, Version 2.0.
+
+The χ-bench task dataset and the Managed-Care Operations Handbook are
+distributed separately by Actava AI under their own (gated) terms and are NOT
+included or redistributed in this repository. See
+https://github.com/actava-ai/chi-bench for access.
+
+"caseworker" is the name of our clinical agent. It is an independent project and
+is not affiliated with, endorsed by, or sponsored by Actava AI. References to
+"Actava AI", "actava-ai", "actava.ai", and "actava/chi-bench" throughout the
+vendored benchmark code refer to the upstream project and its authors.

@@ -1,0 +1,11 @@
+# USD per 1M tokens. Nemotron (Nebius token factory) is ~30-60x cheaper than Claude.
+# Update with real Nebius rates; these are conservative placeholders for the cost report.
+nvidia/Nemotron-3-Ultra-550b-a55b:
+  input_per_mtok: 0.40
+  output_per_mtok: 1.60
+claude-sonnet-4-6:
+  input_per_mtok: 3.00
+  output_per_mtok: 15.00
+claude-opus-4-8:
+  input_per_mtok: 15.00
+  output_per_mtok: 75.00

@@ -1,0 +1,58 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+.eggs/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# ---- Virtualenvs ----
+.venv/
+venv/
+env/
+.python-version
+
+# ---- Secrets / env ----
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+credentials.json
+
+# ---- Model weights (kept out of git on purpose; train or fetch separately) ----
+*.pt
+*.ckpt
+*.safetensors
+*.onnx
+*.npz
+
+# ---- Run state / databases ----
+*.sqlite
+*.sqlite3
+*.db
+.migrate/
+
+# ---- Gated benchmark data + run logs (NOT ours to redistribute) ----
+caseworker/chi-bench/data/
+caseworker/chi-bench/trials/
+caseworker/chi-bench/trials_*/
+caseworker/chi-bench/logs/
+caseworker/chi-bench/artifacts/
+
+# ---- Regenerable distillation intermediates ----
+caseworker/distill/synth_traces/
+caseworker/distill/synth_deltas/
+caseworker/distill/weights/
+
+# ---- Tooling / OS / IDE ----
+node_modules/
+.DS_Store
+.idea/
+.vscode/
+.claude/
+*.log

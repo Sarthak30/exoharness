@@ -1,0 +1,6 @@
+torch>=2.2
+sentence-transformers>=2.7
+openai>=1.40
+python-dotenv>=1.0
+numpy>=1.26
+zstandard>=0.22
