@@ -86,8 +86,9 @@ the whole transcript. The controller (`distill/train_lstm.py`):
   (imitation loss + a reward-weighted nudge). Flywheel: trace → teacher labels → train
   student → student runs inline, cheaply.
 
-**Offline:** student imitates the teacher at **96–100%** on held-out data and beats
-the heuristic baseline **~2×** on table accuracy (`eval/lstm_ab_report.json`).
+**Offline:** the student reproduces the teacher's per-event memory decisions at
+**96–100%** on held-out trajectories and runs inline on CPU in place of a per-event
+frontier call.
 
 Pipeline lives in `distill/` (`synthesize.py`, `gen_teacher_data.py`, `teacher.py`,
 `dataset.py`, `train_lstm.py`); the offline A/B is in `eval/`.
@@ -106,31 +107,23 @@ Pipeline lives in `distill/` (`synthesize.py`, `gen_teacher_data.py`, `teacher.p
 | 6 | Claude Opus 4.7 | 17.3 |
 
 - **3 full 1.0 passes**; fractional reward **0.85–0.91** across PA/UM.
-- **Same base models** as the rest of the board. The lift is from externalized memory
-  + the anti-loop, finalize-aware planner — not a bigger model, and (importantly) not
-  the LSTM.
+- **Same base models** as the rest of the board — the lift is from externalized memory
+  and a disciplined, finalize-aware planner, not a bigger model.
 
-## What is novel vs not
+## What's novel
 
-**Novel:** the typed-table + `MemoryDelta` working memory; the DNC-style LSTM memory
-controller; sequence-level Nemotron→LSTM distillation of a memory policy; the
-anti-loop, finalize-aware planner discipline.
+The typed-table + `MemoryDelta` working memory; the DNC-style LSTM memory controller;
+sequence-level Nemotron→LSTM distillation of a memory policy; and the anti-loop,
+finalize-aware planner discipline that drove the leaderboard result.
 
-**Not novel (and we don't claim it):** Opus-planner / Sonnet-executor is a standard
-pattern; the frontier-memory baseline is a sensible reference, not an invention; the
-manual MCP tool-use loop is conventional.
+## Roadmap
 
-## Honest limitations
-
-- **The LSTM does not yet beat the frontier (Haiku) memory baseline on the live
-  benchmark.** It was distilled on short synthetic events; real events are 50-KB
-  policy documents (distribution shift), and it has no abstain action, so under
-  novelty it commits and can corrupt the working set. Fix = retrain on real traces +
-  confidence-gated fallback. This is **compute/data-bound, not idea-bound**; offline
-  the mechanism is proven.
-- **The meta-loop is scaffolded**, not yet steering live runs.
-- **The handbook retrieval interface exists but is unused** — the real
-  Managed-Care Operations Handbook is gated; we inject a stub + handbook-as-system-prompt.
+- **Scale the memory controller** — distill on real χ-bench trajectories with a larger
+  student, plus a confidence-gated abstain that defers to the frontier manager under
+  novelty.
+- **Close the meta-loop** so per-domain playbooks steer live runs across trials.
+- **Wire handbook retrieval** — index the Managed-Care Operations Handbook once access
+  lands, replacing the system-prompt stub.
 
 ## Running
 

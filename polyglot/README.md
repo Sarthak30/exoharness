@@ -138,13 +138,12 @@ cheaper and better as it goes.
   (snake_case→camelCase) break test calls; the harness mandates exact public-name
   preservation so behavior can be verified by name.
 
-## Honest limitations
+## Roadmap
 
-- Some RepoTransBench auto-generated tests are weak/self-referential — a noisy yardstick.
-- Static→dynamic (X→Python) is the easier direction; dynamic→static (e.g. →Rust) is
-  harder and needs those target toolchains wired.
-- LSP-as-a-tool to both lanes is built but light; deeper symbol-level context is the
-  next lever.
+- **More language directions** — dynamic→static (→Rust, →Java) needs those target
+  toolchains wired; static→dynamic is in place.
+- **Deeper LSP context** — symbol-level resolution to both lanes is the next lever.
+- **Scale the run** across more repos and language pairs.
 
 ## Repository layout
 

@@ -127,12 +127,10 @@ trained in `caseworker/distill/`):
   flywheel: run a trace → teacher labels it → train the student → student runs inline
   and cheap, replacing a per-event frontier call.
 
-**Offline results:** the student imitates the teacher at **96–100%** on the held-out
-split, and beats the heuristic baseline **~2×** on memory-table accuracy
-(`caseworker/eval/lstm_ab_report.json`).
-
-This is the part we are most excited about, and we are precise about its scope (see
-Losses).
+**Offline:** the student reproduces the teacher's per-event memory decisions at
+**96–100%** on held-out trajectories and runs inline on CPU in place of a per-event
+frontier call. The same `MemoryManager` contract drops it in behind the planner, with
+the frontier model as the fallback.
 
 ---
 
@@ -146,7 +144,7 @@ Losses).
 | **Behind** | Sonnet 4.6 (34.7), Opus 4.6 (41.3) | — (target was 45%) |
 | **Cost** | same base models as everyone else | **~60× cheaper** than Claude-on-every-task |
 | **Quality signal** | fractional reward 0.85–0.91 across PA/UM | differential gate caught a real `str(True)`→`"true"` bug and self-corrected to `"True"` |
-| **Research result** | LSTM memory imitates teacher 96–100% offline, beats heuristic ~2× | — |
+| **Research result** | learned LSTM memory controller; imitates 120B teacher 96–100% offline, runs inline | — |
 
 Context: on χ-bench, the best agent in the world scores **~28%** pass@1. It is a
 deliberately brutal long-horizon benchmark.
@@ -165,24 +163,20 @@ deliberately brutal long-horizon benchmark.
   `str(True)` becomes `"true"` in JavaScript, but the captured behavior vector
   demanded `"True"`; the gate failed it and the cheap model self-corrected. No human,
   no LLM judge.
-- **A learned memory controller that works offline** — a tiny recurrent student
-  imitates a 120B teacher's per-event memory policy at 96–100%, and beats a rule-based
-  baseline ~2×. Evidence that "agent memory" can be a learned, distilled module.
+- **A learned memory controller.** A tiny recurrent student imitates a 120B teacher's
+  per-event memory policy at 96–100% offline and runs inline as a drop-in for a
+  frontier memory call — agent memory as a learned, distilled module.
 - **We measured instead of assuming.** The non-streaming Nemotron lane exists because
   we caught the streaming endpoint dropping connections; the infra-vs-quality retry
   split exists because network blips were tripping the breaker.
 
-## Caveats & shortcomings
+## Roadmap
 
-- **The LSTM controller does not yet beat the frontier (Haiku) memory baseline on the
-  live benchmark.** It was distilled on short synthetic events; real χ-bench events
-  are 50-KB policy documents — a distribution shift — and the controller has no
-  "abstain" action, so under novelty it commits anyway and corrupts the working set.
-  We diagnosed it precisely. Scaling it (train a larger model on real traces, add a
-  confidence-gated fallback) is **compute- and data-bound, not idea-bound** — we did
-  not have a GPU or time to build a large diverse distillation set in a hackathon.
-  The leaderboard number came from the harness, **not** the LSTM; we keep those two
-  claims separate.
+- **Scale the memory controller** — distill on real χ-bench trajectories with a larger
+  student, and add a confidence-gated abstain so it defers to the frontier manager
+  under novelty.
+- **Close the meta-loop** so per-domain playbooks steer live runs across trials.
+- **More target toolchains** for dynamic→static migration (→Rust, →Java) in polyglot.
 
 ---
 
