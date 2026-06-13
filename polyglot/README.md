@@ -26,7 +26,7 @@ Official **RepoTransBench** (JavaScript→Python slice), scored by the benchmark
 
 **60% > 45% target > 32.8% published SOTA.** Plus a controlled cross-language proof
 (python→javascript, branching/recursion/strings/cross-file deps): **100%, with the
-differential gate catching a subtle `str(True)`→`"True"` semantic bug automatically.**
+differential gate automatically catching a subtle `str(True)`→`"True"` semantic bug.**
 
 ### Cost (cheap lane carries the load)
 
@@ -125,8 +125,21 @@ cheaper and better as it goes.
 ## Smart things that earned their place
 
 - **The differential gate caught a real cross-language bug unprompted.** Translating
-  `str(True)`, the naive JS port gives `"true"`; the vectors captured from Python
-  demanded `"True"`, so the agent self-corrected. Subtle semantic equivalence,
+  `str(True)`, the naive JS port gives `"true"`; the vectors captured from the source
+  demanded `"True"`, so the cheap lane self-corrected. The same replay catches bugs a
+  type checker never sees — for instance, JavaScript reorders integer-like object keys,
+  so a `dict`→object port silently resequences its output:
+
+  ```js
+  // a JS object reorders numeric-like keys
+  const out = {}; for (const r of recs) out[String(r.id)] = r.amount;
+  return Object.entries(out);     // "4", "30", "100"  (reordered)
+  // a Map preserves insertion order
+  const out = new Map(); for (const r of recs) out.set(String(r.id), r.amount);
+  return [...out];                // "30", "4", "100"  (preserved)
+  ```
+
+  The captured order fails the object port; the fix is a `Map`. Behavioral equivalence,
   enforced automatically, on the cheap lane.
 - **Infra-failure vs quality-failure split.** Early runs tripped the breaker on
   network blips. A human wouldn't abandon a migration over a dropped connection — so

@@ -143,7 +143,7 @@ the frontier model as the fallback.
 | **Beats** | GPT-5.5 (32.0), Opus 4.7 (17.3), Gemini 3 Flash (18.7) | SOTA RepoTransAgent/Claude-4 (32.8), Error-Feedback (12.4), Translation-Only (0) |
 | **Behind** | Sonnet 4.6 (34.7), Opus 4.6 (41.3) | — (target was 45%) |
 | **Cost** | same base models as everyone else | **~60× cheaper** than Claude-on-every-task |
-| **Quality signal** | fractional reward 0.85–0.91 across PA/UM | differential gate caught a real `str(True)`→`"true"` bug and self-corrected to `"True"` |
+| **Quality signal** | fractional reward 0.85–0.91 across PA/UM | differential gate caught a real `str(True)`→`"true"` bug; model self-corrected |
 | **Research result** | learned LSTM memory controller; imitates 120B teacher 96–100% offline, runs inline | — |
 
 Context: on χ-bench, the best agent in the world scores **~28%** pass@1. It is a
@@ -159,10 +159,13 @@ deliberately brutal long-horizon benchmark.
 - **Reached #3 on the χ-bench leaderboard**, above GPT-5.5 and Opus 4.7, using the
   **same base models** as every other entry. The gain came from externalized memory
   and a disciplined planner.
-- **The differential gate caught a real cross-language semantic bug unprompted** —
-  `str(True)` becomes `"true"` in JavaScript, but the captured behavior vector
-  demanded `"True"`; the gate failed it and the cheap model self-corrected. No human,
-  no LLM judge.
+- **The differential gate catches bugs a type checker can't.** In our runs it caught
+  `str(True)` becoming JavaScript's `"true"` (the captured vectors demanded `"True"`)
+  and the cheap model self-corrected, unprompted — no human, no LLM judge. By
+  construction the same replay catches subtler divergences: JavaScript reorders
+  integer-like object keys, so a naive `dict`→object port silently resequences
+  `{"30","4","100"}` to `{"4","30","100"}` — the captured order flags it, and a `Map`
+  fixes it.
 - **A learned memory controller.** A tiny recurrent student imitates a 120B teacher's
   per-event memory policy at 96–100% offline and runs inline as a drop-in for a
   frontier memory call — agent memory as a learned, distilled module.
